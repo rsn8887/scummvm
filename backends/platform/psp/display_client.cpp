@@ -638,7 +638,7 @@ inline uint32 GuRenderer::convertToGuPixelFormat(PSPPixelFormat::Type format) {
 	case PSPPixelFormat::Type_5650:
 		guFormat = GU_PSM_5650;
 		break;
-	case PSPPixelFormat::Type_8888:
+	case PSPPixelFormat::Type_abgr8888:
 		guFormat = GU_PSM_8888;
 		break;
 	case PSPPixelFormat::Type_Palette_8bit:

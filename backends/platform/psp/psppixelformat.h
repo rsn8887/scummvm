@@ -37,7 +37,8 @@ struct PSPPixelFormat {
 		Type_4444,
 		Type_5551,
 		Type_5650,
-		Type_8888,
+		Type_abgr8888,
+		Type_rgba8888,
 		Type_Palette_8bit,
 		Type_Palette_4bit,
 		Type_Unknown
@@ -69,8 +70,11 @@ struct PSPPixelFormat {
 		case Type_5650:
 			color = (((b >> 3) << 11) | ((g >> 2) << 5) | ((r >> 3) << 0));
 			break;
-		case Type_8888:
+		case Type_abgr8888:
 			color = (((b >> 0) << 16) | ((g >> 0) << 8) | ((r >> 0) << 0) | ((a >> 0) << 24));
+			break;
+		case Type_rgba8888:
+			color = (((b >> 0) << 8) | ((g >> 0) << 16) | ((r >> 0) << 24) | ((a >> 0) << 0));
 			break;
 		default:
 			color = 0;
@@ -109,11 +113,17 @@ struct PSPPixelFormat {
 			g = g << 2 | g >> 4;
 			r = r << 3 | r >> 2;
 			break;
-		case Type_8888:
+		case Type_abgr8888:
 			a = (color >> 24) & 0xFF;
 			b = (color >> 16) & 0xFF;
 			g = (color >> 8)  & 0xFF;
 			r = (color >> 0)  & 0xFF;
+			break;
+		case Type_rgba8888:
+			a = (color >> 0) & 0xFF;
+			b = (color >> 8) & 0xFF;
+			g = (color >> 16)  & 0xFF;
+			r = (color >> 24)  & 0xFF;
 			break;
 		default:
 			a = b = g = r = 0;
@@ -129,8 +139,11 @@ struct PSPPixelFormat {
 		case Type_5551:
 			color = (color & 0x7FFF) | (((uint32)alpha >> 7) << 15);
 			break;
-		case Type_8888:
+		case Type_abgr8888:
 			color = (color & 0x00FFFFFF) | ((uint32)alpha << 24);
+			break;
+		case Type_rgba8888:
+			color = (color & 0xFFFFFF00) | ((uint32)alpha << 0);
 			break;
 		case Type_5650:
 		default:
@@ -196,9 +209,13 @@ struct PSPPixelFormat {
 			output = (color & 0x07e007e0) |
 			         ((color & 0x001f001f) << 11) | ((color & 0xf800f800) >> 11);
 			break;
-		case Type_8888:
+		case Type_abgr8888:
 			output = (color & 0xff00ff00) |
 			         ((color & 0x000000ff) << 16) | ((color & 0x00ff0000) >> 16);
+			break;
+		case Type_rgba8888:
+			output = (color & 0x00ff00ff) |
+			         ((color & 0x0000ff00) << 16) | ((color & 0xff000000) >> 16);
 			break;
 		default:
 			PSP_ERROR("invalid format[%u] for swapping\n", format);

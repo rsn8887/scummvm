@@ -42,7 +42,10 @@ void PSPPixelFormat::set(Type type, bool swap /* = false */) {
 	case Type_5650:
 		bitsPerPixel = 16;
 		break;
-	case Type_8888:
+	case Type_abgr8888:
+		bitsPerPixel = 32;
+		break;
+	case Type_rgba8888:
 		bitsPerPixel = 32;
 		break;
 	case Type_Palette_8bit:
@@ -97,7 +100,9 @@ void PSPPixelFormat::convertFromScummvmPixelFormat(const Graphics::PixelFormat *
 		} else if (pf->rLoss == 4 && pf->gLoss == 4 && pf->bLoss == 4) {
 			*target = Type_4444;
 		} else if (pf->gLoss == 0 && pf->gShift == 8) {
-			*target = Type_8888;
+			*target = Type_abgr8888;
+		} else if (pf->gLoss == 0 && pf->gShift == 16) {
+			*target = Type_rgba8888;
 		} else if ((pf->gLoss == 0 && pf->gShift == 0) ||
 		           (pf->gLoss == 8 && pf->gShift == 0)) {	// Default CLUT8 can have weird values
 			*target = Type_5551;
@@ -153,7 +158,7 @@ Graphics::PixelFormat PSPPixelFormat::convertToScummvmPixelFormat(PSPPixelFormat
 		pf.gShift = 5;
 		pf.bShift = 11;
 		break;
-	case Type_8888:
+	case Type_abgr8888:
 		pf.bytesPerPixel = 4;
 		pf.aLoss = 0;
 		pf.rLoss = 0;
@@ -163,6 +168,17 @@ Graphics::PixelFormat PSPPixelFormat::convertToScummvmPixelFormat(PSPPixelFormat
 		pf.rShift = 0;
 		pf.gShift = 8;
 		pf.bShift = 16;
+		break;
+	case Type_rgba8888:
+		pf.bytesPerPixel = 4;
+		pf.aLoss = 0;
+		pf.rLoss = 0;
+		pf.gLoss = 0;
+		pf.bLoss = 0;
+		pf.aShift = 0;
+		pf.rShift = 24;
+		pf.gShift = 16;
+		pf.bShift = 8;
 		break;
 	default:
 		PSP_ERROR("Unhandled PSPPixelFormat[%u]\n", type);

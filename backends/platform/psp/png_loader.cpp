@@ -60,7 +60,7 @@ PngLoader::Status PngLoader::allocate() {
 		}
 
 	} else {	// 32-bit image
-		_buffer->setPixelFormat(PSPPixelFormat::Type_8888);
+		_buffer->setPixelFormat(PSPPixelFormat::Type_abgr8888);
 	}
 
 	if (!_buffer->allocate()) {

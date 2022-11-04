@@ -111,7 +111,7 @@ void Overlay::setBytesPerPixel(uint32 size) {
 		_buffer.setPixelFormat(PSPPixelFormat::Type_4444);
 		break;
 	case 4:
-		_buffer.setPixelFormat(PSPPixelFormat::Type_8888);
+		_buffer.setPixelFormat(PSPPixelFormat::Type_abgr8888);
 		break;
 	}
 }
