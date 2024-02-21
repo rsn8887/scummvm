@@ -3963,6 +3963,7 @@ if test -n "$_host"; then
 			;;
 		psp)
 			_backend="psp"
+			_vkeybd=yes
 			_build_scalers=no
 			_build_aspect=no
 			_mt32emu=no

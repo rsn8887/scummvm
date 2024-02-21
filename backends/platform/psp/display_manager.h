@@ -94,7 +94,6 @@ private:
 class Screen;
 class Overlay;
 class Cursor;
-class PSPKeyboard;
 class ImageViewer;
 
 /**
@@ -107,7 +106,7 @@ public:
 		FIT_TO_SCREEN,
 		STRETCH_TO_SCREEN
 	};
-	DisplayManager() : _screen(0), _cursor(0), _overlay(0), _keyboard(0),
+	DisplayManager() : _screen(0), _cursor(0), _overlay(0),
 					  _imageViewer(0), _lastUpdateTime(0), _graphicsMode(0) {}
 	~DisplayManager();
 
@@ -123,7 +122,6 @@ public:
 	void setScreen(Screen *screen) { _screen = screen; }
 	void setCursor(Cursor *cursor) { _cursor = cursor; }
 	void setOverlay(Overlay *overlay) { _overlay = overlay; }
-	void setKeyboard(PSPKeyboard *keyboard) { _keyboard = keyboard; }
 	void setImageViewer(ImageViewer *imageViewer) { _imageViewer = imageViewer; }
 
 	void setSizeAndPixelFormat(uint width, uint height, const Graphics::PixelFormat *format);
@@ -150,7 +148,6 @@ private:
 	Screen *_screen;
 	Cursor *_cursor;
 	Overlay *_overlay;
-	PSPKeyboard *_keyboard;
 	ImageViewer *_imageViewer;
 
 	MasterGuRenderer _masterGuRenderer;

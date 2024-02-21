@@ -22,6 +22,8 @@
 #ifndef PSP_DEF_DISPLAY_CLIENT_H
 #define PSP_DEF_DISPLAY_CLIENT_H
 
+#include "backends/platform/psp/display_client.h"
+
 /**
  *	Default display client that is useful for most purposes.
  */

@@ -11,7 +11,6 @@ MODULE_OBJS := powerman.o \
 	input.o \
 	cursor.o \
 	trace.o \
-	pspkeyboard.o \
 	audio.o \
 	thread.o \
 	rtc.o \

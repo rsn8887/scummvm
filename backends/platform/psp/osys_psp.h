@@ -32,7 +32,6 @@
 #include "backends/platform/psp/display_client.h"
 #include "backends/platform/psp/default_display_client.h"
 #include "backends/platform/psp/cursor.h"
-#include "backends/platform/psp/pspkeyboard.h"
 #include "backends/platform/psp/image_viewer.h"
 #include "backends/platform/psp/display_manager.h"
 #include "backends/platform/psp/input.h"
@@ -51,7 +50,6 @@ private:
 	Overlay _overlay;
 	Cursor _cursor;
 	DisplayManager _displayManager;
-	PSPKeyboard _keyboard;
 	InputHandler _inputHandler;
 	PspAudio _audio;
 	ImageViewer _imageViewer;

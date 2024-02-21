@@ -24,7 +24,6 @@
 
 #include "common/scummsys.h"
 #include "common/events.h"
-#include "backends/platform/psp/pspkeyboard.h"
 #include "backends/platform/psp/cursor.h"
 #include "backends/platform/psp/image_viewer.h"
 #include <pspctrl.h>
@@ -164,10 +163,9 @@ public:
 
 class InputHandler {
 public:
-	InputHandler() : _keyboard(0), _cursor(0), _imageViewer(0), _padMode(PAD_MODE_NORMAL),
+	InputHandler() : _cursor(0), _imageViewer(0), _padMode(PAD_MODE_NORMAL),
 					 _lastPadCheckTime(0) {}
 	// pointer setters
-	void setKeyboard(PSPKeyboard *keyboard) { _keyboard = keyboard; }
 	void setCursor(Cursor *cursor) { _cursor = cursor; _nub.setCursor(cursor); }
 	void setImageViewer(ImageViewer *imageViewer) { _imageViewer = imageViewer; }
 
@@ -180,7 +178,6 @@ private:
 	ButtonPad _buttonPad;
 
 	// Pointers to relevant other classes
-	PSPKeyboard *_keyboard;
 	Cursor *_cursor;
 	ImageViewer *_imageViewer;
 

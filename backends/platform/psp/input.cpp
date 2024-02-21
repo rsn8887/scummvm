@@ -150,7 +150,7 @@ void ButtonPad::initButtonsNormalMode() {
 	_button[BTN_RTRIGGER][UNSHIFTED].setKey(Common::KEYCODE_INVALID, 0, Common::KBD_SHIFT);
 	_button[BTN_START][SHIFTED].setKey(Common::KEYCODE_F5, Common::ASCII_F5);
 	_button[BTN_START][UNSHIFTED].setKey(Common::KEYCODE_F5, Common::ASCII_F5, Common::KBD_CTRL);
-	_button[BTN_SELECT][UNSHIFTED].setPspEvent(PSP_EVENT_SHOW_VIRTUAL_KB, true, PSP_EVENT_NONE, 0);
+	_button[BTN_SELECT][UNSHIFTED].setKey(Common::KEYCODE_F7, Common::ASCII_F7, Common::KBD_CTRL);
 	_button[BTN_SELECT][SHIFTED].setPspEvent(PSP_EVENT_IMAGE_VIEWER, true, PSP_EVENT_NONE, 0);
 }
 
@@ -449,11 +449,7 @@ bool InputHandler::getEvent(Common::Event &event, SceCtrlData &pad) {
 	PspEvent pspEvent;
 	bool haveEvent = false;
 
-	if (_keyboard->isVisible()) {
-		haveEvent = _keyboard->processInput(event, pspEvent, pad);
-	} else {	// only process buttonpad if keyboard invisible
-		haveEvent = _buttonPad.getEvent(event, pspEvent, pad);
-	}
+	haveEvent = _buttonPad.getEvent(event, pspEvent, pad);
 
 	if (!haveEvent && pspEvent.isEmpty())
 		haveEvent = _nub.getEvent(event, pspEvent, pad);
@@ -481,11 +477,6 @@ bool InputHandler::handlePspEvent(Common::Event &event, PspEvent &pspEvent) {
 	switch (pspEvent.type) {
 	case PSP_EVENT_SHIFT:
 		handleShiftEvent((ShiftMode)pspEvent.data);
-		break;
-	case PSP_EVENT_SHOW_VIRTUAL_KB:
-		_keyboard->setVisible((bool)pspEvent.data);
-		if ((pspEvent.data && _keyboard->isVisible()) || !pspEvent.data) 	// don't change mode if keyboard didn't load
-			_nub.setDpadMode((bool)pspEvent.data);							// set nub to keypad/regular mode
 		break;
 	case PSP_EVENT_LBUTTON:
 		haveEvent = true;

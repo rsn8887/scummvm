@@ -31,7 +31,6 @@
 #include "backends/platform/psp/display_client.h"
 #include "backends/platform/psp/default_display_client.h"
 #include "backends/platform/psp/cursor.h"
-#include "backends/platform/psp/pspkeyboard.h"
 #include "backends/platform/psp/image_viewer.h"
 
 #include "common/config-manager.h"
@@ -404,7 +403,6 @@ bool DisplayManager::renderAll() {
 	if (!_screen->isDirty() &&
 		!_overlay->isDirty() &&
 		!_cursor->isDirty() &&
-		!_keyboard->isDirty() &&
 		!_imageViewer->isDirty()) {
 		PSP_DEBUG_PRINT("Nothing dirty\n");
 		return true;	// nothing to render
@@ -413,11 +411,10 @@ bool DisplayManager::renderAll() {
 	if (!isTimeToUpdate())
 		return false;	// didn't render
 
-	PSP_DEBUG_PRINT("dirty: screen[%s], overlay[%s], cursor[%s], keyboard[%s], imageViewer[%s]\n",
+	PSP_DEBUG_PRINT("dirty: screen[%s], overlay[%s], cursor[%s], imageViewer[%s]\n",
 	                _screen->isDirty() ? "true" : "false",
 	                _overlay->isDirty() ? "true" : "false",
 	                _cursor->isDirty() ? "true" : "false",
-	                _keyboard->isDirty() ? "true" : "false",
 					_imageViewer->isDirty() ? "true" : "false"
 	               );
 
@@ -437,10 +434,6 @@ bool DisplayManager::renderAll() {
 	if (_cursor->isVisible())
 		_cursor->render();
 	_cursor->setClean();
-
-	if (_keyboard->isVisible())
-		_keyboard->render();
-	_keyboard->setClean();
 
 	_masterGuRenderer.guPostRender();
 

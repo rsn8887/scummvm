@@ -64,7 +64,9 @@ void OSystem_PSP::initBackend() {
 	ConfMan.registerDefault("kbdmouse_speed", 3);
 	ConfMan.registerDefault("joystick_deadzone", 3);
 	ConfMan.registerDefault("gm_device", "null");
-	
+	ConfMan.registerDefault("vkeybd_pack_name", "vkeybd_small");
+	ConfMan.set("vkeybd_pack_name", "vkeybd_small");
+
 	// Instantiate real time clock
 	PspRtc::instance();
 
@@ -75,13 +77,11 @@ void OSystem_PSP::initBackend() {
 	_displayManager.setCursor(&_cursor);
 	_displayManager.setScreen(&_screen);
 	_displayManager.setOverlay(&_overlay);
-	_displayManager.setKeyboard(&_keyboard);
 	_displayManager.setImageViewer(&_imageViewer);
 	_displayManager.init();
 
 	// Set pointers for input handler
 	_inputHandler.setCursor(&_cursor);
-	_inputHandler.setKeyboard(&_keyboard);
 	_inputHandler.setImageViewer(&_imageViewer);
 	_inputHandler.init();
 
@@ -92,9 +92,6 @@ void OSystem_PSP::initBackend() {
 	_savefileManager = new DefaultSaveFileManager(PSP_DEFAULT_SAVE_PATH);
 
 	_timerManager = new PspTimerManager();
-
-	PSP_DEBUG_PRINT("calling keyboard.load()\n");
-	_keyboard.load();	// Load virtual keyboard files into memory
 
 	setupMixer();
 
