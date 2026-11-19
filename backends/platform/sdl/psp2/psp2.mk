@@ -1,5 +1,8 @@
 PSP2_EXE_STRIPPED := scummvm_stripped$(EXEEXT)
 
+# Keep sceLibcHeapSize (see psp2-main.cpp) through LTO and --gc-sections
+LDFLAGS += -Wl,--undefined=sceLibcHeapSize
+
 $(PSP2_EXE_STRIPPED): $(EXECUTABLE)
 	$(STRIP) --strip-debug $< -o $@
 
@@ -8,10 +11,11 @@ psp2vpk: $(PSP2_EXE_STRIPPED) $(PLUGINS)
 	rm -f $(EXECUTABLE).vpk
 	mkdir -p psp2pkg/sce_sys/livearea/contents
 	mkdir -p psp2pkg/data/
+	mkdir -p psp2pkg/module/
 	mkdir -p psp2pkg/doc/
 	vita-elf-create $(PSP2_EXE_STRIPPED) $(EXECUTABLE).velf
 # 	Disable ASLR with -na to support profiling, also it can slow things down
-	vita-make-fself -na -s -c $(EXECUTABLE).velf psp2pkg/eboot.bin
+	vita-make-fself -na -c $(EXECUTABLE).velf psp2pkg/eboot.bin
 ifdef DYNAMIC_MODULES
 #	Use psp2rela to convert the main binary to static, this allows plugins to use functions from it without any relocation
 	psp2rela -src=psp2pkg/eboot.bin -dst=psp2pkg/eboot.bin -static_mode -fetch_base
@@ -21,6 +25,7 @@ endif
 	cp $(srcdir)/dists/psp2/template.xml psp2pkg/sce_sys/livearea/contents/
 	cp $(srcdir)/dists/psp2/bg.png psp2pkg/sce_sys/livearea/contents/
 	cp $(srcdir)/dists/psp2/startup.png psp2pkg/sce_sys/livearea/contents/
+	cp $(srcdir)/dists/psp2/module/* psp2pkg/module/
 	cp $(DIST_FILES_THEMES) psp2pkg/data/
 ifdef DIST_FILES_ENGINEDATA
 	cp $(DIST_FILES_ENGINEDATA) psp2pkg/data/
@@ -30,6 +35,10 @@ ifdef DIST_FILES_NETWORKING
 endif
 ifdef DIST_FILES_VKEYBD
 	cp $(DIST_FILES_VKEYBD) psp2pkg/data/
+endif
+ifdef DIST_FILES_SHADERS
+	mkdir -p psp2pkg/data/shaders/
+	cp $(DIST_FILES_SHADERS) psp2pkg/data/shaders/
 endif
 ifdef DYNAMIC_MODULES
 	mkdir -p psp2pkg/plugins

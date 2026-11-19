@@ -22,6 +22,7 @@
 #include <psp2/kernel/processmgr.h>
 #include <psp2/power.h>
 #include <psp2/appmgr.h>
+#include <SDL.h>
 
 #include "common/scummsys.h"
 #include "backends/platform/sdl/psp2/psp2.h"
@@ -33,6 +34,14 @@
 #endif
 
 int _newlib_heap_size_user = 192 * 1024 * 1024;
+// Heap for Sony's SceLibc, which the PVR_PSP2 GPU driver modules run on.
+// Nothing in the code references this variable: vita-elf-create picks it up by
+// name. 'used' plus -Wl,--undefined=sceLibcHeapSize (psp2.mk) stop LTO and
+// --gc-sections from removing it, which would leave SceLibc with its tiny
+// default heap and make the PVR driver fail.
+__attribute__((used)) unsigned int sceLibcHeapSize = 32 * 1024 * 1024;
+__attribute__((used)) static const char psp2ElfPadding[8192] = { 1 };
+
 char boot_params[1024];
 
 int main(int argc, char *argv[]) {
@@ -48,7 +57,6 @@ int main(int argc, char *argv[]) {
 
 	// Pre initialize the backend
 	g_system->init();
-
 #ifdef DYNAMIC_MODULES
 	PluginManager::instance().addPluginProvider(new PSP2PluginProvider());
 #endif

@@ -141,9 +141,49 @@ void OSystem_PSP2::initBackend() {
 	if (_eventSource == 0)
 		_eventSource = new PSP2EventSource();
 
+	// SurfaceSDL: use the GXM renderer directly. SDL would otherwise try its
+	// GLES2/GLES renderers first, which initialize EGL (the PVR driver) and
+	// then GXM can no longer start.
+	SDL_SetHint(SDL_HINT_RENDER_DRIVER, "VITA gxm");
+
 	// Invoke parent implementation of this method
 	OSystem_SDL::initBackend();
 }
+
+#if defined(USE_MULTIPLE_RENDERERS) && defined(USE_OPENGL)
+// Once OpenGL (the PVR GLES driver) has been used, SDL's GXM renderer can no
+// longer start, so SurfaceSDL would fail and ScummVM would quit. Stay on the
+// OpenGL manager until the next restart instead. The SurfaceSDL choice is
+// still written to the config file, so it takes effect after restarting.
+bool OSystem_PSP2::setGraphicsMode(int mode, uint flags) {
+	static bool glUsed = false;
+	static bool last3d = false;
+
+	// Also covers starting up directly in OpenGL mode
+	if (_graphicsMode >= _firstMode[GraphicsManagerOpenGL] && _graphicsMode <= _lastMode[GraphicsManagerOpenGL])
+		glUsed = true;
+
+	const bool render3d = (flags & kGfxModeRender3d) != 0;
+	const bool toSurface = !render3d &&
+		mode >= _firstMode[GraphicsManagerSurfaceSDL] && mode <= _lastMode[GraphicsManagerSurfaceSDL];
+
+	if (glUsed && toSurface) {
+		// Only tell the user when they picked SurfaceSDL themselves,
+		// not when returning from a 3D game to the launcher.
+		if (!last3d)
+			displayMessageOnOSD(_("Restart ScummVM to switch back from OpenGL"));
+		mode = _defaultMode[GraphicsManagerOpenGL];
+	}
+
+	const bool result = OSystem_SDL::setGraphicsMode(mode, flags);
+
+	if (render3d || (mode >= _firstMode[GraphicsManagerOpenGL] && mode <= _lastMode[GraphicsManagerOpenGL]))
+		glUsed = true;
+	last3d = render3d;
+
+	return result;
+}
+#endif
 
 bool OSystem_PSP2::hasFeature(Feature f) {
 	if (f == kFeatureFullscreenMode)

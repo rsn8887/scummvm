@@ -32,6 +32,9 @@ public:
 	void logMessage(LogMessageType::Type type, const char *message) override;
 	Common::HardwareInputSet *getHardwareInputSet() override;
 	void addSysArchivesToSearchSet(Common::SearchSet &s, int priority) override;
+#if defined(USE_MULTIPLE_RENDERERS) && defined(USE_OPENGL)
+	bool setGraphicsMode(int mode, uint flags) override;
+#endif
 
 protected:
 	Common::Path getDefaultConfigFileName() override;

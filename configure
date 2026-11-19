@@ -4397,6 +4397,7 @@ case $_backend in
 		;;
 	psp2)
 		append_var LIBS "-lSDL2 -lSceCommonDialog_stub"
+		append_var LIBS "-llibIMGEGL_stub_weak -llibgpu_es4_ext_stub_weak -llibGLESv2_stub_weak"
 		append_var LIBS "-lSceSysmodule_stub -lSceDisplay_stub -lSceGxm_stub"
 		append_var LIBS "-lSceAudio_stub -lSceAudioIn_stub -lSceCtrl_stub -lScePower_stub"
 		append_var LIBS "-lSceNet_stub -lSceNetCtl_stub"
@@ -6872,6 +6873,13 @@ if test "$_opengl_mode" != none ; then
 			_opengl_mode=gles2
 			_opengl_glad=yes
 			;;
+		psp2)
+			# This requires the Via SDL2 library built with -DVIDEO_VITA_PVR=ON
+			_opengl_mode=gles2
+			# PVR_PSP2's eglGetProcAddress returns NULL for core GLES2 functions,
+			# so GLAD can't load them: link the GLES2 stub directly instead.
+			_opengl_glad=no
+			;;
 		*)
 			# On all other platforms, by default don't enable OpenGL
 			test "$_opengl_mode" = "auto" && _opengl_mode=none
@@ -6930,7 +6938,8 @@ EOF
 		# Try different library names
 		if test "$_opengl_mode" = "gles2" ; then
 			# GLESv2    This is generally used by nearly all platforms for OpenGL ES 2
-			for lib in "-lGLESv2"; do
+			# PSP2: PVR_PSP2 ships a weak stub for its runtime-loaded libGLESv2.suprx
+			for lib in "-lGLESv2" "-llibGLESv2_stub_weak"; do
 				if cc_check_no_clean $DEFINES $OPENGL_CFLAGS $OPENGL_LIBS $lib; then
 					append_var OPENGL_LIBS "$lib"
 					_opengl_can_compile=yes

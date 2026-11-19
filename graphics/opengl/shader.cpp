@@ -137,7 +137,9 @@ static const GLchar *readFile(const Common::String &filename) {
 GLuint Shader::createDirectShader(size_t shaderSourcesCount, const char *const *shaderSources, GLenum shaderType, const Common::String &name) {
 	GLuint shader;
 	GL_ASSIGN(shader, glCreateShader(shaderType));
-	GL_CALL(glShaderSource(shader, shaderSourcesCount, shaderSources, NULL));
+	// const_cast: some GLES2 headers (e.g. PVR_PSP2 on PS Vita) still declare the
+	// pre-2013 prototype taking const GLchar **. The cast is valid for both prototypes.
+	GL_CALL(glShaderSource(shader, shaderSourcesCount, const_cast<const GLchar **>(shaderSources), NULL));
 	GL_CALL(glCompileShader(shader));
 
 	GLint status;
